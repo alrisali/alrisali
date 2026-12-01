@@ -107,6 +107,8 @@ export const en: Catalog<typeof ar> = {
       "Android may deliver Reminders minutes late unless the app may set alarms on time.",
     allowExactAlarms: "Allow on-time alarms",
     salahTitle: "Salah Reminders",
+    joinedSalah:
+      "Shia Calculation Methods join Asr with Dhuhr and Isha with Maghrib, so they get no alerts of their own.",
     imsakTitle: "Imsak Reminder",
     imsakDescription:
       "Arrives at Imsak, so you don't miss the start of the fast.",

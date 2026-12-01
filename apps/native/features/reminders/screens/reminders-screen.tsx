@@ -21,6 +21,7 @@ import {
   useReminderSettings,
   useUpdateReminderSettings,
 } from "../data/reminder-settings";
+import { useAlertedSalah } from "../hooks/use-alerted-salah";
 import { useNotificationAccess } from "../hooks/use-notification-permission";
 import { ruleOf } from "../utils/reminder-key";
 import type { ReminderKey } from "../utils/reminder-key";
@@ -38,6 +39,7 @@ export const RemindersScreen = () => {
   const { mutate: updateNightDuas } = useUpdateNightDuaAlerts();
   const { access, allow, allowExactAlarms } = useNotificationAccess();
   const [editing, setEditing] = useState<ReminderKey | null>(null);
+  const salahs = useAlertedSalah();
 
   return (
     <Screen>
@@ -71,7 +73,7 @@ export const RemindersScreen = () => {
             {t("screen.salahTitle")}
           </Text>
           <Item.Group>
-            {SALAH.map((salah, index) => (
+            {salahs.map((salah, index) => (
               <Fragment key={salah}>
                 {index > 0 ? <Item.Separator /> : null}
                 <ReminderRow
@@ -82,6 +84,11 @@ export const RemindersScreen = () => {
               </Fragment>
             ))}
           </Item.Group>
+          {salahs.length < SALAH.length ? (
+            <Text size="sm" muted>
+              {t("screen.joinedSalah")}
+            </Text>
+          ) : null}
           <Text weight="semibold" size="lg">
             {t("screen.imsakTitle")}
           </Text>

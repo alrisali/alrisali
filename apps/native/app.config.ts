@@ -7,6 +7,9 @@ const APP_ID = IS_PRODUCTION ? "com.alrisali.app" : "com.alrisali.app.dev";
 const OTA_CHANNEL = IS_PRODUCTION ? "production" : "development";
 const APP_NAME = "الرسالي";
 
+/** The icon's green (the middle of its gradient): splash and accents. */
+const BRAND_GREEN = "#03644D";
+
 const GOOGLE_CLIENT_ID_SUFFIX = ".apps.googleusercontent.com";
 
 /** Google's sheet returns to the app on its reversed iOS client ID. */
@@ -195,7 +198,7 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: "#E6F4FE",
+        backgroundColor: BRAND_GREEN,
         foregroundImage: "./assets/images/android-icon-foreground.png",
         backgroundImage: "./assets/images/android-icon-background.png",
         monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -245,6 +248,9 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-notifications",
         {
+          // Android's status-bar icon: the mark as a white silhouette, tinted.
+          icon: "./assets/images/notification-icon.png",
+          color: BRAND_GREEN,
           // Reminders are local notifications (ADR-0003); these are the tones
           // and the Adhan voice they can play (features/reminders).
           sounds: [
@@ -306,12 +312,10 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => {
         "expo-splash-screen",
         {
           image: "./assets/images/splash-icon.png",
-          imageWidth: 200,
+          imageWidth: 160,
           resizeMode: "contain",
-          backgroundColor: "#ffffff",
-          dark: {
-            backgroundColor: "#000000",
-          },
+          // The white mark on the icon's green, in light and dark alike.
+          backgroundColor: BRAND_GREEN,
         },
       ],
       [

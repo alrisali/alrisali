@@ -19,14 +19,22 @@ import {
 } from "./settings";
 import type { ReminderRule } from "./settings";
 
-// Najaf on 15–16 October 2026 (Ja'fari, Imsak 10 minutes before Fajr), from
-// the Prayer Times calculation that its own tests check against Aladhan:
+// Najaf on 15–16 October 2026 (Ja'fari's angles, Imsak 10 minutes before
+// Fajr), from the Prayer Times calculation that its own tests check against
+// Aladhan. The angles go in as Custom, which alerts all five Salah; Ja'fari
+// itself joins Asr and Isha (see "Shia Calculation Methods" below):
 // 15th: Imsak 04:35, Fajr 04:45, Dhuhr 11:49, Asr 15:03, Maghrib 17:46, Isha 18:47
 // 16th: Imsak 04:35, Fajr 04:45, Dhuhr 11:49, Asr 15:02, Maghrib 17:44, Isha 18:46
-const NAJAF: PrayerTimesSettings = {
+const NAJAF_JAFARI: PrayerTimesSettings = {
   coordinates: { latitude: 32.0259, longitude: 44.3462 },
   calculationMethod: "jafari",
   imsakMinutes: 10,
+};
+
+const NAJAF: PrayerTimesSettings = {
+  ...NAJAF_JAFARI,
+  calculationMethod: "custom",
+  customAngles: { fajr: 18, maghrib: 4, isha: 17 },
 };
 
 const at = (iso: string) => Temporal.ZonedDateTime.from(iso);
@@ -580,6 +588,78 @@ describe(planReminders, () => {
     });
 
     expect(reminders).toStrictEqual([]);
+  });
+});
+
+/** The Prayer Times a plan alerts for. */
+const prayerTimesOf = (reminders: readonly PlannedReminder[]) =>
+  new Set(
+    reminders.map(
+      ({ message }) => (message as PrayerReminderMessage).prayerTime
+    )
+  );
+
+/** A plan as scheduled entries, one fingerprint per id. */
+const fingerprinted = (reminders: readonly PlannedReminder[]) =>
+  reminders.map(({ id }) => ({ id, fingerprint: id }));
+
+describe("planReminders on Shia Calculation Methods", () => {
+  const everyAlertOn = applyReminderSettingsChange(everyReminderOn, {
+    salah: Object.fromEntries(
+      SALAH.map((salah) => [salah, { atTime: "takbir" }])
+    ),
+    imsak: { atTime: "silent", ramadanOnly: false },
+  });
+
+  it.each([
+    "jafari",
+    "leva",
+    "tehran",
+    "ithnaAshari",
+    "alHadiBahrain",
+  ] as const)(
+    "sends nothing for Asr and Isha on %s, which joins them",
+    (calculationMethod) => {
+      const reminders = plan({
+        prayerTimes: { ...NAJAF_JAFARI, calculationMethod },
+        settings: everyAlertOn,
+        days: 3,
+      });
+
+      expect(prayerTimesOf(reminders)).toStrictEqual(
+        new Set(["imsak", "fajr", "dhuhr", "maghrib"])
+      );
+    }
+  );
+
+  it.each(["sunni", "mwl", "custom"] as const)(
+    "still alerts all five Salah on %s",
+    (calculationMethod) => {
+      const reminders = plan({
+        prayerTimes: { ...NAJAF, calculationMethod },
+        settings: everyAlertOn,
+        days: 3,
+      });
+
+      expect(prayerTimesOf(reminders)).toStrictEqual(
+        new Set(["imsak", "fajr", "dhuhr", "asr", "maghrib", "isha"])
+      );
+    }
+  );
+
+  it("cancels the scheduled Asr and Isha alerts on a switch to Ja'fari", () => {
+    const before = fingerprinted(plan({ settings: everyAlertOn, days: 2 }));
+    const after = fingerprinted(
+      plan({ prayerTimes: NAJAF_JAFARI, settings: everyAlertOn, days: 2 })
+    );
+
+    const { cancel, schedule } = diffSchedule(before, after);
+
+    expect(cancel.length).toBeGreaterThan(0);
+    expect(
+      cancel.every((id) => id.includes(":asr:") || id.includes(":isha:"))
+    ).toBeTruthy();
+    expect(schedule).toStrictEqual([]);
   });
 });
 

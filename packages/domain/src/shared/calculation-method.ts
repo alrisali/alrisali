@@ -51,6 +51,10 @@ export const CALCULATION_METHOD_GROUPS = [
   methods: readonly CalculationMethod[];
 }[];
 
+/** Whether a Calculation Method is one of the Shia group. */
+export const isShiaMethod = (method: CalculationMethod): boolean =>
+  CALCULATION_METHOD_GROUPS[0].methods.some((shia) => shia === method);
+
 /** The sun's depression, in degrees below the horizon, for Custom. */
 export const CUSTOM_ANGLE_RANGES = {
   fajr: { min: 10, max: 25 },

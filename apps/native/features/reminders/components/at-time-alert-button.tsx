@@ -5,13 +5,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useReminderSettings } from "../data/reminder-settings";
+import { useAlertedSalah } from "../hooks/use-alerted-salah";
 import { reminderKeyOf, ruleOf } from "../utils/reminder-key";
 import { AtTimeIcon } from "./reminder-row";
 import { ReminderSheet } from "./reminder-sheet";
 
 /**
  * A timetable row's At-Time Alert: shows what happens at that Prayer Time and
- * opens its alerts sheet. Nothing for times without one (Sunrise, Midnight).
+ * opens its alerts sheet. Nothing for times without one (Sunrise, Midnight),
+ * nor for Asr and Isha when the Calculation Method joins them.
  */
 export const AtTimeAlertButton = ({
   prayerTime,
@@ -21,9 +23,10 @@ export const AtTimeAlertButton = ({
   const { t } = useTranslation("reminders");
   const { data: settings } = useReminderSettings();
   const [open, setOpen] = useState(false);
+  const salahs = useAlertedSalah();
   const key = reminderKeyOf(prayerTime);
 
-  if (key === null || !settings) {
+  if (key === null || !settings || (key !== "imsak" && !salahs.includes(key))) {
     return null;
   }
   const { atTime } = ruleOf(settings, key);

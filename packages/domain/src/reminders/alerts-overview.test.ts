@@ -6,6 +6,7 @@ import {
   sendsNotifications,
 } from "./alerts-overview";
 import {
+  alertedSalah,
   applyReminderSettingsChange,
   DEFAULT_REMINDER_SETTINGS,
 } from "./settings";
@@ -35,6 +36,16 @@ describe(atTimeForAllSalah, () => {
 describe(allSalahAtTime, () => {
   it("is false for the defaults, which differ per Salah", () => {
     expect(allSalahAtTime(DEFAULT_REMINDER_SETTINGS, "takbir")).toBeFalsy();
+  });
+
+  it("looks only at the Salah a Shia method alerts, so the defaults count as all on", () => {
+    expect(
+      allSalahAtTime(
+        DEFAULT_REMINDER_SETTINGS,
+        "takbir",
+        alertedSalah("jafari")
+      )
+    ).toBeTruthy();
   });
 });
 
