@@ -3,20 +3,23 @@ import type {
   AtTimeAlert,
   ReminderSettings,
   ReminderSettingsChange,
+  Salah,
 } from "./settings";
 
-/** The change that gives every Salah the same At-Time Alert ("enable all"). */
+/** The change that gives every Salah the same At-Time Alert ("enable all"), or of each of `salahs`. */
 export const atTimeForAllSalah = (
-  atTime: AtTimeAlert
+  atTime: AtTimeAlert,
+  salahs: readonly Salah[] = SALAH
 ): ReminderSettingsChange => ({
-  salah: Object.fromEntries(SALAH.map((salah) => [salah, { atTime }])),
+  salah: Object.fromEntries(salahs.map((salah) => [salah, { atTime }])),
 });
 
-/** Whether every Salah has this At-Time Alert. */
+/** Whether every Salah (or each of `salahs`) has this At-Time Alert. */
 export const allSalahAtTime = (
   settings: ReminderSettings,
-  atTime: AtTimeAlert
-): boolean => SALAH.every((salah) => settings.salah[salah].atTime === atTime);
+  atTime: AtTimeAlert,
+  salahs: readonly Salah[] = SALAH
+): boolean => salahs.every((salah) => settings.salah[salah].atTime === atTime);
 
 /**
  * Whether anything is set to arrive as a notification (an At-Time Alert or a

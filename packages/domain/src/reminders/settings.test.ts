@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { CALCULATION_METHOD_GROUPS } from "../shared";
 import {
+  alertedSalah,
   applyReminderSettingsChange,
   atTimeAlert,
   DEFAULT_REMINDER_SETTINGS,
@@ -101,5 +103,21 @@ describe(applyReminderSettingsChange, () => {
         salah: { fajr: { adhanSound: "../secret" } },
       })
     ).toThrow("adhanSound");
+  });
+});
+
+describe(alertedSalah, () => {
+  it("leaves out Asr and Isha on every Shia method, which joins them", () => {
+    for (const method of CALCULATION_METHOD_GROUPS[0].methods) {
+      expect(alertedSalah(method)).toStrictEqual(["fajr", "dhuhr", "maghrib"]);
+    }
+  });
+
+  it("alerts all five Salah on every other method", () => {
+    for (const { methods } of CALCULATION_METHOD_GROUPS.slice(1)) {
+      for (const method of methods) {
+        expect(alertedSalah(method)).toStrictEqual(SALAH);
+      }
+    }
   });
 });

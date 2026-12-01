@@ -4,7 +4,6 @@ import {
   AT_TIME_ALERTS,
   atTimeForAllSalah,
   isFullAdhanAvailable,
-  SALAH,
 } from "@alrisali/domain/reminders";
 import type { AtTimeAlert, Salah } from "@alrisali/domain/reminders";
 import { Card, Chip, Item, Switch, Text } from "panelui-native";
@@ -17,6 +16,7 @@ import {
   useUpdateReminderSettings,
 } from "../data/reminder-settings";
 import { useAdhanVoices } from "../hooks/use-adhan-voices";
+import { useAlertedSalah } from "../hooks/use-alerted-salah";
 
 /** A prayer notification as it will look, shown before anything is asked. */
 const NotificationPreview = () => {
@@ -56,6 +56,7 @@ export const OnboardingAlerts = () => {
   const { data: settings } = useReminderSettings();
   const { mutate: update } = useUpdateReminderSettings();
   const { installed } = useAdhanVoices();
+  const salahs = useAlertedSalah();
 
   if (!settings) {
     return null;
@@ -79,14 +80,14 @@ export const OnboardingAlerts = () => {
         <Item.Actions>
           <Switch
             label={t("onboarding.enableAll")}
-            value={allSalahAtTime(settings, "takbir")}
+            value={allSalahAtTime(settings, "takbir", salahs)}
             onValueChange={(on) =>
-              update(atTimeForAllSalah(on ? "takbir" : "off"))
+              update(atTimeForAllSalah(on ? "takbir" : "off", salahs))
             }
           />
         </Item.Actions>
       </Item>
-      {SALAH.map((salah) => (
+      {salahs.map((salah) => (
         <View key={salah} className="gap-2">
           <Text>{t(`names.${salah}`)}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>

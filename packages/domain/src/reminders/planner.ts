@@ -14,7 +14,13 @@ import type {
 } from "../shared";
 import { CLASSIC_SAYINGS } from "./sayings";
 import type { ClassicSaying } from "./sayings";
-import { atTimeAlert, isInQuietHours, reminderAlert, SALAH } from "./settings";
+import {
+  alertedSalah,
+  atTimeAlert,
+  isInQuietHours,
+  reminderAlert,
+  SALAH,
+} from "./settings";
 import type {
   ReminderAlert,
   ReminderRule,
@@ -167,12 +173,12 @@ const prayerReminders = (
   const dates = Array.from({ length: window.dates.length + 1 }, (_, offset) =>
     today.add({ days: offset })
   );
+  // A Shia timetable joins Asr and Isha with Dhuhr and Maghrib: no alerts.
   const rules: [Salah | "imsak", ReminderRule][] = [
     ["imsak", settings.imsak],
-    ...SALAH.map((salah): [Salah, ReminderRule] => [
-      salah,
-      settings.salah[salah],
-    ]),
+    ...alertedSalah(prayerTimes.calculationMethod).map(
+      (salah): [Salah, ReminderRule] => [salah, settings.salah[salah]]
+    ),
   ];
   return dates.flatMap((date) => {
     const times = calculatePrayerTimes(date, timeZone, prayerTimes);

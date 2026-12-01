@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { isShiaMethod } from "../shared";
+import type { CalculationMethod } from "../shared";
+
 /**
  * The sound id that means "no recording": the device's own notification
  * sound. Every At-Time Alert falls back to it, so one never fails for want of
@@ -22,6 +25,20 @@ export const SALAH = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
 export type Salah = (typeof SALAH)[number];
 
 export const salahSchema = z.enum(SALAH);
+
+/** Asr and Isha, which Shia timetables join with Dhuhr and Maghrib. */
+const JOINED_SALAH: ReadonlySet<Salah> = new Set(["asr", "isha"]);
+
+/**
+ * The Salah that get alerts under a Calculation Method. A Shia timetable has
+ * no separate Asr and Isha (they are prayed joined with Dhuhr and Maghrib),
+ * so they get no Reminder or At-Time Alert there; every other method alerts
+ * all five.
+ */
+export const alertedSalah = (method: CalculationMethod): readonly Salah[] =>
+  isShiaMethod(method)
+    ? SALAH.filter((salah) => !JOINED_SALAH.has(salah))
+    : SALAH;
 
 /** Tones a Reminder can play; "default" is the system's own. */
 export const REMINDER_SOUNDS = ["default", "chime", "bell"] as const;

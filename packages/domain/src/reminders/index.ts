@@ -46,6 +46,7 @@ export type { Bilingual, ClassicSaying, SayingTopic } from "./sayings";
 export {
   ADHAN_SOUND_ID_MAX_LENGTH,
   adhanSoundIdSchema,
+  alertedSalah,
   applyReminderSettingsChange,
   AT_TIME_ALERTS,
   atTimeAlert,
